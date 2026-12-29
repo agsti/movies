@@ -297,3 +297,53 @@ export async function getNotionCatalog(
 export function getNotionPreview(): { movies: StremioMeta[]; series: StremioMeta[] } {
   return { movies: state?.movies ?? [], series: state?.series ?? [] };
 }
+
+export interface NotionBrowseItem {
+  id: string;
+  type: MediaType;
+  name: string;
+  year?: string;
+  poster?: string;
+  recommendedBy?: string;
+  review?: string;
+  watched: boolean;
+  author?: string;
+  createdAt: string;
+}
+
+export function normalizeNotionGenre(genre?: string): "Unwatched" | "All" | "Watched" {
+  const value = (genre ?? "Unwatched").trim().toLowerCase();
+  if (value === "all") return "All";
+  if (value === "watched") return "Watched";
+  return "Unwatched";
+}
+
+export async function getNotionBrowseItems(
+  type: MediaType,
+  genre?: string,
+): Promise<NotionBrowseItem[]> {
+  const current = await loadNotion(false);
+  const wantedSeries = type === "series";
+  let items = current.items.filter((item) => item.isSeries === wantedSeries);
+  items = filterWatched(items, normalizeNotionGenre(genre));
+  items.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+
+  const browse: NotionBrowseItem[] = [];
+  for (const item of items) {
+    const resolved = await resolveTitle(item.cleanTitle, { preferredType: type });
+    if (!resolved) continue;
+    browse.push({
+      id: resolved.imdbId,
+      type,
+      name: resolved.name || item.cleanTitle,
+      year: resolved.year,
+      poster: resolved.poster || metahubPoster(resolved.imdbId),
+      recommendedBy: item.recommendedBy,
+      review: item.review,
+      watched: item.watched,
+      author: item.author,
+      createdAt: item.createdAt,
+    });
+  }
+  return browse;
+}

@@ -264,3 +264,58 @@ export async function getLennyCatalog(
 export function getPreviewCatalogs(): { movies: StremioMeta[]; series: StremioMeta[] } {
   return { movies: state?.movies ?? [], series: state?.series ?? [] };
 }
+
+export interface LennyBrowseItem {
+  id: string;
+  type: MediaType;
+  name: string;
+  year?: string;
+  poster?: string;
+  genres?: string[];
+  recommenders: { name: string; date: string }[];
+  recommendationCount: number;
+  latestDate: string;
+  latestGuest: string;
+}
+
+export async function getLennyBrowseItems(id: string): Promise<LennyBrowseItem[]> {
+  const current = await ensureBuilderTaste();
+  const resolvedById = new Map<string, StremioMeta>();
+  for (const meta of [...current.movies, ...current.series]) resolvedById.set(meta.id, meta);
+
+  let ordered = [...current.titles].sort(sortByCountThenDate);
+  if (id === "lenny-recently-recommended") ordered = [...current.titles].sort(sortByDate);
+
+  const wanted: MediaType | null = id === "lenny-movies" ? "movie" : id === "lenny-series" ? "series" : null;
+  const items: LennyBrowseItem[] = [];
+  const seen = new Set<string>();
+
+  for (const title of ordered) {
+    const resolved = await resolveTitle(title.canonicalTitle, { builderType: title.builderType });
+    if (!resolved) continue;
+    if (wanted && resolved.type !== wanted) continue;
+    const key = `${resolved.type}:${resolved.imdbId}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+
+    const base = resolvedById.get(resolved.imdbId);
+    const recommenders = [...title.recommenders]
+      .sort((a, b) => b.date.localeCompare(a.date) || a.name.localeCompare(b.name))
+      .map(({ name, date }) => ({ name, date }));
+
+    items.push({
+      id: resolved.imdbId,
+      type: resolved.type,
+      name: base?.name || resolved.name || title.displayTitle,
+      year: base?.releaseInfo || resolved.year,
+      poster: base?.poster || title.poster || resolved.poster || metahubPoster(resolved.imdbId),
+      genres: title.genre ? [title.genre] : undefined,
+      recommenders,
+      recommendationCount: title.recommendationCount,
+      latestDate: title.latestDate,
+      latestGuest: title.latestGuest,
+    });
+  }
+
+  return items;
+}

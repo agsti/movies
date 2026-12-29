@@ -15,7 +15,7 @@ npm run build
 npm start
 ```
 
-The server listens on `PORT` (default `3000`). Open `/` for the install page.
+The server listens on `PORT` (default `3000`). Open `/` to browse the lists on the web, including on a phone. The same page still has **Install in Stremio**.
 
 Docker:
 
@@ -66,6 +66,13 @@ stremio://movies.vps.agustibau.com/manifest.json
 - My Notion — Movies / TV Shows (`genre`: Unwatched, All, Watched; default Unwatched)
 
 Every catalog item uses an IMDb `tt…` id when it can be resolved, so Stremio can load Cinemeta metadata.
+
+The web UI reads the same catalog data through:
+
+- `GET /api/browse/:catalog` — full list for one of the six browse catalogs. Notion catalogs accept `genre=Unwatched|All|Watched` and default to Unwatched. Unlike the Stremio catalog routes, this endpoint is not capped at 100 items.
+- `GET /api/browse/:catalog/:type/:id` — one title with overview and genres from Cinemeta, plus Lenny recommenders and episode dates or Notion `Recomended by`, review, and watched state.
+
+Stremio routes stay at `/manifest.json`, `/catalog/:type/:id.json`, and `/healthz`.
 
 ## Data
 

@@ -2,11 +2,14 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0c0b0a" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
     <title>Taste Catalogs</title>
     <meta
       name="description"
-      content="Stremio catalogs from Lenny's Podcast lightning rounds and a personal Notion Movies database."
+      content="Browse Lenny's Podcast recommendations and a personal Notion watchlist, then open titles in Stremio."
     />
     <meta property="og:title" content="Taste Catalogs" />
     <meta property="og:image" content="/og.jpg" />
@@ -24,74 +27,56 @@
   </head>
   <body>
     <div class="grain"></div>
-    <header class="hero">
-      <p class="eyebrow">Stremio catalog addon</p>
-      <h1>Taste Catalogs</h1>
-      <p class="lede">
-        Movies and TV shows recommended on Lenny's Podcast, plus a live personal Notion watchlist,
-        ready to install in Stremio.
-      </p>
-      <div class="hero-actions">
-        <a id="install" class="btn primary" href="#">Install in Stremio</a>
-        <button id="copy" class="btn" type="button">Copy manifest URL</button>
-      </div>
-      <label class="manifest">
-        <span>HTTPS manifest</span>
-        <input id="manifest-url" readonly />
-      </label>
-    </header>
 
-    <main>
-      <section class="status-grid">
-        <article class="card">
-          <div class="card-head">
-            <h2>BuilderTaste</h2>
-            <span id="bt-source" class="pill">syncing</span>
+    <div id="browse" class="app">
+      <header class="top">
+        <div class="top-row">
+          <div>
+            <p class="eyebrow">Taste Catalogs</p>
+            <h1>Browse lists</h1>
           </div>
-          <p id="bt-counts" class="stat">Loading Lenny's Podcast catalogs…</p>
-          <p id="bt-sync" class="muted"></p>
-        </article>
-        <article class="card">
-          <div class="card-head">
-            <h2>Notion Movies</h2>
-            <span id="nt-source" class="pill">checking</span>
-          </div>
-          <p id="nt-counts" class="stat">Waiting for Notion…</p>
-          <p id="nt-sync" class="muted"></p>
-        </article>
-        <article class="card actions-card">
-          <h2>Operations</h2>
-          <button id="refresh" class="btn primary" type="button">Refresh Now</button>
-          <p class="muted">
-            BuilderTaste refreshes about every 12 hours. Notion uses a 5-minute cache, and this
-            button forces both sources to reload.
-          </p>
-        </article>
-      </section>
-
-      <section class="card notion-help">
-        <h2>Connect Notion</h2>
-        <ol>
-          <li>Open <a href="https://www.notion.so/my-integrations" target="_blank" rel="noreferrer">notion.so/my-integrations</a> and create an internal integration.</li>
-          <li>Copy the integration token and set it as <strong>NOTION_TOKEN</strong> for this service.</li>
-          <li>Open the <strong>Movies</strong> database, click Share, and invite that integration.</li>
-          <li>Come back here and press Refresh Now. Until the token is added, Notion catalogs stay empty and Lenny's Podcast catalogs keep working.</li>
-        </ol>
-      </section>
-
-      <section class="preview">
-        <div class="preview-head">
-          <h2>Catalog preview</h2>
-          <div id="tabs" class="tabs"></div>
+          <a id="install" class="btn primary" href="#">Install in Stremio</a>
         </div>
-        <p id="preview-meta" class="muted"></p>
-        <div id="grid" class="grid"></div>
-      </section>
-    </main>
+        <label class="search">
+          <span class="sr-only">Search this list</span>
+          <input id="search" type="search" placeholder="Search this list" autocomplete="off" enterkeyhint="search" />
+        </label>
+        <div id="tabs" class="tabs" role="tablist" aria-label="Catalogs"></div>
+        <div id="filters" class="filters" hidden>
+          <button class="chip" type="button" data-genre="Unwatched">Unwatched</button>
+          <button class="chip" type="button" data-genre="All">All</button>
+          <button class="chip" type="button" data-genre="Watched">Watched</button>
+        </div>
+        <p id="list-meta" class="muted"></p>
+      </header>
 
-    <footer>
-      <p>IMDb IDs let Stremio load Cinemeta metadata, trailers, and streams. Posters come from BuilderTaste, Metahub, or IMDb.</p>
-    </footer>
+      <main>
+        <div id="grid" class="grid"></div>
+      </main>
+    </div>
+
+    <section id="detail" class="detail" hidden>
+      <header class="detail-top">
+        <button id="back" class="btn" type="button">Back</button>
+        <a id="detail-install" class="btn primary" href="#">Install in Stremio</a>
+      </header>
+      <article class="detail-body">
+        <img id="detail-poster" alt="" />
+        <div class="detail-copy">
+          <p id="detail-kicker" class="eyebrow"></p>
+          <h2 id="detail-title"></h2>
+          <p id="detail-meta" class="muted"></p>
+          <p id="detail-genres" class="genres"></p>
+        </div>
+        <div class="detail-actions">
+          <a id="detail-imdb" class="btn" href="#" target="_blank" rel="noreferrer">IMDb</a>
+          <a id="detail-stremio" class="btn primary" href="#">Open in Stremio</a>
+        </div>
+        <p id="detail-overview" class="overview"></p>
+        <div id="detail-source" class="source"></div>
+      </article>
+    </section>
+
     <script src="/app.js"></script>
   </body>
 </html>

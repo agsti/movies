@@ -18,6 +18,7 @@ import {
   refreshNotion,
 } from "./notion.js";
 import { publicBaseUrl, publicInstallUrl, publicManifestUrl } from "./publicUrl.js";
+import { getBrowseCatalog, getBrowseDetail, isBrowseCatalog, isMediaType as isBrowseMediaType } from "./browse.js";
 import type { MediaType } from "./types.js";
 
 const LENNY_IDS = new Set([
@@ -131,6 +132,46 @@ export function createApp() {
         notion: getNotionPreview(),
       },
     });
+  });
+
+  app.get("/api/browse/:catalog", async (req, res) => {
+    const catalog = String(req.params.catalog || "");
+    if (!isBrowseCatalog(catalog)) {
+      res.status(404).json({ error: "Unknown catalog", items: [] });
+      return;
+    }
+    try {
+      const genre = typeof req.query.genre === "string" ? req.query.genre : undefined;
+      res.json(await getBrowseCatalog(catalog, genre));
+    } catch (error) {
+      res.status(500).json({
+        catalog,
+        items: [],
+        error: error instanceof Error ? error.message : "Browse lookup failed",
+      });
+    }
+  });
+
+  app.get("/api/browse/:catalog/:type/:id", async (req, res) => {
+    const catalog = String(req.params.catalog || "");
+    const type = String(req.params.type || "");
+    const id = String(req.params.id || "");
+    if (!isBrowseCatalog(catalog) || !isBrowseMediaType(type) || !/^tt\d+$/i.test(id)) {
+      res.status(404).json({ error: "Not found" });
+      return;
+    }
+    try {
+      const detail = await getBrowseDetail(catalog, type, id);
+      if (!detail) {
+        res.status(404).json({ error: "Not found" });
+        return;
+      }
+      res.json(detail);
+    } catch (error) {
+      res.status(500).json({
+        error: error instanceof Error ? error.message : "Detail lookup failed",
+      });
+    }
   });
 
   app.post("/api/refresh", async (_req, res) => {
