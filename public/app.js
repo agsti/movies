@@ -162,6 +162,7 @@ async function loadList() {
   const catalog = catalogById(state.catalog);
   const params = catalog.notion ? `?genre=${encodeURIComponent(state.genre)}` : "";
   document.getElementById("list-meta").textContent = `Loading ${catalog.label}…`;
+  document.getElementById("grid").innerHTML = "";
   const response = await fetch(`/api/browse/${catalog.id}${params}`);
   const data = await response.json();
   state.items = data.items || [];
@@ -174,7 +175,7 @@ function sourceMarkup(detail) {
     const rows = [
       `<p><strong>Recomended by</strong> ${escapeHtml(item.recommendedBy || "—")}</p>`,
       `<p><strong>Review</strong> ${escapeHtml(item.review || "—")}</p>`,
-      `<p><strong>Watched</strong> ${item.watched ? "Watched" : "Unwatched"}</p>`,
+      `<p><strong>Status</strong> ${item.watched ? "Watched" : "Unwatched"}</p>`,
     ];
     if (item.author) rows.push(`<p><strong>Author</strong> ${escapeHtml(item.author)}</p>`);
     return `<h3>Notion</h3>${rows.join("")}`;
