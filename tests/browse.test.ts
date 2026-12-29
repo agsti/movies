@@ -24,6 +24,7 @@ test("landing page serves the browse UI and keeps the Stremio install action", a
     assert.match(html, /Install in Stremio/);
     assert.match(html, /id="search"/);
     assert.match(html, /id="tabs"/);
+    assert.match(html, /tabs-wrap/);
     assert.match(html, /data-genre="Unwatched"/);
     assert.match(html, /Open in Stremio/);
   });
